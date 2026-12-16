@@ -1,6 +1,9 @@
 import express from "express";
 import path from "node:path";
 import fs from "node:fs";
+import { validateDinosaurUpdate } from "./middleware/dinosaurValidation.js";
+import { validateDinosaur } from "./middleware/dinosaurValidation.js";
+// import validateDinosaur from "./middleware/dinosaurValidation"
 
 const EX = express();
 const PORT = 3000;
@@ -18,7 +21,7 @@ function saveDinosaurInfo(){
 EX.use(express.json());
 
 EX.get("/", (req, res)=>{
-    res.send("Dinosaur API");
+    res.status(200).send("Dinosaur API");
 });
 
 EX.get("/dinosaurs", (req, res)=>{
@@ -30,42 +33,74 @@ EX.get("/dinosaurs", (req, res)=>{
     if(period){
         dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase() === period.toLowerCase());
     }
+    res.status(200).json(dinosaurs);
 });
 
 EX.get("/dinosaurs/statistics", (req, res)=>{
     const {name, period, diet, length_m, weight_kg, can_fly} = req.query;
     let dinosaurs = loadDinosaurInfo();
+    let dinosaur_statistics = {
+        "total_dinosaurs": 12,
+        "period_counts": {"Triassic":0,"Jurassic":0,"Cretaceous":0},
+        "diet_counts": {"Carnivore":0,"Herbivore":0,"Omnivore":0},
+        "flying_dinosaurs": 0,
+        "longest_dinosaur": "",
+        "heavist_dinosaur": ""
+    }
     if(name){
-        dinosaurs = dinosaurs.filter(d=>d.name.toLowerCase() === name.toLowerCase());
+        if (dinosaurs.filter(d=>d.name.toLowerCase() === name.toLowerCase())) {
+            thing["total_dinosaurs"] +=1
+        }
     }
     if(period){
-        dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase() === period.toLowerCase());
+        if (dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase().trim() === "triassic")) {
+            thing["period_counts"]["Triassic"] += 1
+        }
+        if (dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase().trim() === "jurassic")) {
+            thing["period_counts"]["Jurassic"] += 1
+        }
+        if (dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase().trim() === "cretaceous")) {
+            thing["period_counts"]["Cretaceous"] += 1
+        }
     }
     if(diet){
-        dinosaurs = dinosaurs.filter(d=>d.diet.toLowerCase() === diet.toLowerCase());
+        if (dinosaurs = dinosaurs.filter(d=>d.diet.toLowerCase() === "carnivore")) {
+            thing["diet_counts"]["Carnivore"] += 1
+        }
+        if (dinosaurs = dinosaurs.filter(d=>d.diet.toLowerCase() === "herbivore")) {
+            thing["diet_counts"]["Herbivore"] += 1
+        }
+        if (dinosaurs = dinosaurs.filter(d=>d.diet.toLowerCase() === "omnivore")) {
+            thing["diet_counts"]["Omnivore"] += 1
+        }
     }
     if(length_m){
-        dinosaurs = dinosaurs.filter(d=>d.length_m === length_m);
+        const lengthNum = Number(length_m);
+        dinosaurs = dinosaurs.filter(d=>d.length_m === lengthNum);
     }
     if(weight_kg){
-        dinosaurs = dinosaurs.filter(d=>d.weight_kg === weight_kg);
+        const weightNum = Number(weight_kg);
+        dinosaurs = dinosaurs.filter(d=>d.weight_kg === weightNum);
     }
     if(can_fly){
-        dinosaurs = dinosaurs.filter(d=>d.can_fly === can_fly);
+        if (dinosaurs = dinosaurs.filter(d=>d.can_fly === can_fly)) {
+            thing["flying_dinosaurs"] += 1
+        }
     }
+    res.status(200).json(dinosaur_statistics);
 });
 
-EX.get("/dinosaurs/:id", (req, res)=>{
+EX.get("/dinosaurs/:id", validateDinosaur, (req, res)=>{
     const id = Number(req.params.id);
     const dinosaurs = loadDinosaurInfo();
     const dinosaur = dinosaurs.find((s) => s.dinosaur_id == id);
     if(!dinosaur){
-        return res.status(404).json({error: "Dinosaur not found. D:"})
+        return res.status(404).json({error: "Dinosaur entry not found."})
     } 
-    res.json(dinosaur)
+    res.status(200).json(dinosaur);
 });
 
-EX.post("/dinosaurs", (req, res)=>{
+EX.post("/dinosaurs", validateDinosaurUpdate, (req, res)=>{
     const {name, period, diet, length_m, weight_kg, discovery_year, can_fly} = req.body?? {};
     const dinosaurs = loadDinosaurInfo();
     const dinosaurIds = dinosaurs.map(s=>s.dinosaur_id);
@@ -77,7 +112,7 @@ EX.post("/dinosaurs", (req, res)=>{
         diet: diet.trim(),
         length_m,
         weight_kg,
-        discovery_year: discovery_year.trim(),
+        discovery_year,
         can_fly
     }
     dinosaurs.push(newDinousar);
@@ -85,41 +120,64 @@ EX.post("/dinosaurs", (req, res)=>{
     res.status(201).json(newStudent);
 });
 
-EX.patch("/dinosaurs/:id", (req, res)=>{
+EX.patch("/dinosaurs/:id", validateDinosaur, (req, res)=>{
     const id = Number(req.params.id);
     const dinosaurs = loadDinosaurInfo();
     const dinosaur = dinosaurs.find(s => s.dinosaur_id === id);
     if (!dinosaur) {
-        return res.status(404).json({ error: "Dinosaur not found" });
+        return res.status(404).json({ error: "Dinosaur entry not found." });
     }
     const {name, period, diet, length_m, weight_kg, discovery_year, can_fly} = req.body ?? {};
     if (name === undefined && period === undefined && diet === undefined && length_m === undefined && weight_kg === undefined && discovery_year === undefined && can_fly === undefined) {
-        return res.status(400).json({ error: "No valid fields provided" });
+        return res.status(400).json({ error: "No valid fields provided." });
     }
     if (name !== undefined && (typeof name !== "string" || name.trim() === "")) {
-        return res.status(400).json({ error: "Invalid Dinsour Name" });
+        return res.status(400).json({ error: "Invalid entry Dinsour Name" });
     }
     if (period !== undefined && (typeof period !== "string" || period.trim() === "")) {
-        return res.status(400).json({ error: "Invalid Period" });
+        return res.status(400).json({ error: "Invalid entry Period" });
     }
     if (diet !== undefined && (typeof diet !== "string" || diet.trim() === "")) {
-        return res.status(400).json({ error: "Invalid Diet" });
+        return res.status(400).json({ error: "Invalid entry Diet" });
     }
     if (length_m !== undefined && (!Number.isInteger(length_m) || length_m < 0)) {
-        return res.status(400).json({ error: "Invalid Length" });
+        return res.status(400).json({ error: "Invalid entry Length" });
     }
     if (weight_kg !== undefined && (!Number.isInteger(weight_kg) || weight_kg < 0)) {
-        return res.status(400).json({ error: "Invalid Wehight" });
+        return res.status(400).json({ error: "Invalid entry Wehight" });
     }
-    if (discovery_year !== undefined && (typeof discovery_year !== "string" || discovery_year.trim() === "")) {
-        return res.status(400).json({ error: "Invalid Year of Discouvery" });
+    if (discovery_year !== undefined && (!Number.isInteger(discovery_year) || discovery_year < 0)) {
+        return res.status(400).json({ error: "Invalid entry Year of Discouvery" });
     }
     if (can_fly !== undefined && (typeof can_fly !== "boolen")) {
-        return res.status(400).json({ error: "Invalid can fly" });
+        return res.status(400).json({ error: "Invalid enty can fly" });
     }
     if (name !== undefined) dinosaur.name = name.trim();
     if (period !== undefined) dinosaur.period = period.trim();
     if (diet !== undefined) dinosaur.diet = diet.trim();
+    if (length_m !== undefined) dinosaur.length_m = length_m;
+    if (weight_kg !== undefined) dinosaur.weight_kg = weight_kg;
+    if (discovery_year !== undefined) dinosaur.discovery_year = discovery_year;
+    if (can_fly !== undefined) dinosaur.can_fly = can_fly;
     saveDinosaurInfo(dinosaurs);
     res.json(dinosaur);
 })
+
+EX.delete("/dinosaurs/:id", validateDinosaur, (req, res)=>{
+    const id = Number(req.params.id);
+    const dinosaurs = loadDinosaurInfo();
+    const index = dinosaurs.findIndex(d=> d.dinosaur_id === id);
+    if(index === -1){
+        return res.status(404).json({error: "Dinosaur entry not found"});
+    }
+    const deletedDinosaur = dinosaurs.splice(index, 1)[0];
+    saveStudents(dinosaurs);
+    res.json({
+        message: "Dinosaur entrty deleted successfully",
+        dinosaur: deletedDinosaur,
+    });
+});
+
+EX.listen(PORT, ()=>{
+    console.log(`Server running at http://localhost:${PORT}`);
+});
