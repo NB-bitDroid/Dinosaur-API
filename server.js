@@ -37,57 +37,58 @@ EX.get("/dinosaurs", (req, res)=>{
 });
 
 EX.get("/dinosaurs/statistics", (req, res)=>{
-    const {name, period, diet, length_m, weight_kg, can_fly} = req.query;
     let dinosaurs = loadDinosaurInfo();
-    let dinosaur_statistics = {
-        "total_dinosaurs": 12,
-        "period_counts": {"Triassic":0,"Jurassic":0,"Cretaceous":0},
-        "diet_counts": {"Carnivore":0,"Herbivore":0,"Omnivore":0},
-        "flying_dinosaurs": 0,
-        "longest_dinosaur": "",
-        "heavist_dinosaur": ""
-    }
-    if(name){
-        if (dinosaurs.filter(d=>d.name.toLowerCase() === name.toLowerCase())) {
-            thing["total_dinosaurs"] +=1
+    //this is not good
+    let p_t = 0
+    let p_j = 0
+    let p_c = 0
+    let d_c = 0
+    let d_h = 0
+    let d_o = 0
+    let cf = 0
+    let odw = 0
+    let odwn = ""
+    let odl = 0
+    let odln = ""
+    for (let index = 0; index < dinosaurs.length; index++) {
+        const p = dinosaurs[index].period;
+        const d = dinosaurs[index].diet;
+        const f = dinosaurs[index].can_fly;
+        const n = dinosaurs[index].name;
+        const w = dinosaurs[index].weight_kg;
+        const l = dinosaurs[index].length_m;
+        let ndw = w
+        let ndl = l
+        if (p === "Triassic"){
+            p_t += 1
+        }if (p === "Jurassic"){
+            p_j += 1
+        }if (p === "Cretaceous"){
+            p_c += 1
+        }if (d === "Carnivore"){
+            d_c += 1
+        }if (d === "Herbivore"){
+            d_h += 1
+        }if (d === "Omnivore"){
+            d_o += 1
+        }if (f === true){
+           cf += 1
+        }if (ndw > odw) {
+            odw = w
+            odwn = n
+        }if (ndl > odl) {
+            odl = l
+            odln = n
         }
     }
-    if(period){
-        if (dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase().trim() === "triassic")) {
-            thing["period_counts"]["Triassic"] += 1
-        }
-        if (dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase().trim() === "jurassic")) {
-            thing["period_counts"]["Jurassic"] += 1
-        }
-        if (dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase().trim() === "cretaceous")) {
-            thing["period_counts"]["Cretaceous"] += 1
-        }
-    }
-    if(diet){
-        if (dinosaurs = dinosaurs.filter(d=>d.diet.toLowerCase() === "carnivore")) {
-            thing["diet_counts"]["Carnivore"] += 1
-        }
-        if (dinosaurs = dinosaurs.filter(d=>d.diet.toLowerCase() === "herbivore")) {
-            thing["diet_counts"]["Herbivore"] += 1
-        }
-        if (dinosaurs = dinosaurs.filter(d=>d.diet.toLowerCase() === "omnivore")) {
-            thing["diet_counts"]["Omnivore"] += 1
-        }
-    }
-    if(length_m){
-        const lengthNum = Number(length_m);
-        dinosaurs = dinosaurs.filter(d=>d.length_m === lengthNum);
-    }
-    if(weight_kg){
-        const weightNum = Number(weight_kg);
-        dinosaurs = dinosaurs.filter(d=>d.weight_kg === weightNum);
-    }
-    if(can_fly){
-        if (dinosaurs = dinosaurs.filter(d=>d.can_fly === can_fly)) {
-            thing["flying_dinosaurs"] += 1
-        }
-    }
-    res.status(200).json(dinosaur_statistics);
+    res.status(200).json({
+        "total_dinosaurs": dinosaurs.length,
+        "period_counts" : {"Triassic": p_t, "Jurassic": p_j, "Cretaceous": p_c},
+        "diet_counts" : {"Carnivore": d_c, "Herbivore": d_h, "Omnivore": d_o},
+        "flying_dinosaurs": cf,
+        "heaviest_dinosaur" : odwn,
+        "longest_dinosaur" : odln
+    });
 });
 
 EX.get("/dinosaurs/:id", validateDinosaur, (req, res)=>{
@@ -160,7 +161,7 @@ EX.patch("/dinosaurs/:id", validateDinosaur, (req, res)=>{
     if (discovery_year !== undefined) dinosaur.discovery_year = discovery_year;
     if (can_fly !== undefined) dinosaur.can_fly = can_fly;
     saveDinosaurInfo(dinosaurs);
-    res.json(dinosaur);
+    res.status(200).json(dinosaur);
 })
 
 EX.delete("/dinosaurs/:id", validateDinosaur, (req, res)=>{
@@ -172,7 +173,7 @@ EX.delete("/dinosaurs/:id", validateDinosaur, (req, res)=>{
     }
     const deletedDinosaur = dinosaurs.splice(index, 1)[0];
     saveStudents(dinosaurs);
-    res.json({
+    res.status(200).json({
         message: "Dinosaur entrty deleted successfully",
         dinosaur: deletedDinosaur,
     });
