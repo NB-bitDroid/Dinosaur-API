@@ -3,4 +3,22 @@
 ###
 GET {{baseUrl}}/dinosaurs
 
+###
+GET {{baseUrl}}/dinosaurs?name=raptor 
 
+###
+POST {{baseUrl}}/dinosaurs
+Content-Type: application/json
+
+{
+    "name": "billy",
+    "period": "Jurassic",
+    "diet": "Omnivore", 
+    "length_m": 0.2,
+    "weight_kg": 100,
+    "discovery_year": 2001,
+    "can_fly": false
+}
+
+###
+DELETE {{baseUrl}}/dinosaurs/14

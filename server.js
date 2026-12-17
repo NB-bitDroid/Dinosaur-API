@@ -13,8 +13,8 @@ function loadDinosaurInfo(){
     const contents = fs.readFileSync(FILE_PATH);
     return JSON.parse(contents);
 }
-function saveDinosaurInfo(){
-    const json = JSON.stringify(students, null, 4);
+function saveDinosaurInfo(dinosaurs){
+    const json = JSON.stringify(dinosaurs, null, 4);
     fs.writeFileSync(FILE_PATH, json, "utf-8");
 }
 
@@ -25,26 +25,45 @@ EX.get("/", (req, res)=>{
 });
 
 EX.get("/dinosaurs", (req, res)=>{
-    const {name, period} = req.query;
+    const {name, period, diet, can_fly, min_length, max_length} = req.query;
     let dinosaurs = loadDinosaurInfo();
     if(name){
-        dinosaurs = dinosaurs.filter(d=>d.name.toLowerCase() === name.toLowerCase());
+        let bob = "Velociraptor"
+        let billy = "raptor"
+        let thing = bob.slice(((bob.length), bob.search(billy.split(0))) ).toLowerCase()
+        console.log(thing)
+        bob = bob.slice(((bob.length), bob.search(billy.split(0))) ).toLowerCase()
+        console.log(bob)
+        console.log(dinosaurs.filter(d=>d.name.slice((d.name.length), d.name.search(name.split(0))) ).toLowerCase() === name.toLowerCase());
     }
     if(period){
         dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase() === period.toLowerCase());
+    }
+    if(diet){
+        dinosaurs = dinosaurs.filter(d=>d.diet.toLowerCase() === diet.toLowerCase());
+    }
+    if(max_length){
+        dinosaurs = dinosaurs.filter(d=>d.length_m <= max_length);
+    }
+    if(min_length){
+        dinosaurs = dinosaurs.filter(d=>d.length_m >= min_length);
+    }
+    if(can_fly){
+        let ba = can_fly
+        if (ba === "false") {
+            ba = 0;
+        }if (ba === "true") {
+            ba = 1;
+        }
+        dinosaurs = dinosaurs.filter(d=>d.can_fly === Boolean(ba));
     }
     res.status(200).json(dinosaurs);
 });
 
 EX.get("/dinosaurs/statistics", (req, res)=>{
     let dinosaurs = loadDinosaurInfo();
-    //this is not good
-    let p_t = 0
-    let p_j = 0
-    let p_c = 0
-    let d_c = 0
-    let d_h = 0
-    let d_o = 0
+    let pe = [0, 0, 0]
+    let di = [0, 0, 0]
     let cf = 0
     let odw = 0
     let odwn = ""
@@ -60,17 +79,17 @@ EX.get("/dinosaurs/statistics", (req, res)=>{
         let ndw = w
         let ndl = l
         if (p === "Triassic"){
-            p_t += 1
+            pe[0] +=1
         }if (p === "Jurassic"){
-            p_j += 1
+            pe[1] += 1
         }if (p === "Cretaceous"){
-            p_c += 1
+            pe[2] +=1
         }if (d === "Carnivore"){
-            d_c += 1
+            di[0] += 1
         }if (d === "Herbivore"){
-            d_h += 1
+            di[1] += 1
         }if (d === "Omnivore"){
-            d_o += 1
+            di[2] += 1
         }if (f === true){
            cf += 1
         }if (ndw > odw) {
@@ -83,8 +102,8 @@ EX.get("/dinosaurs/statistics", (req, res)=>{
     }
     res.status(200).json({
         "total_dinosaurs": dinosaurs.length,
-        "period_counts" : {"Triassic": p_t, "Jurassic": p_j, "Cretaceous": p_c},
-        "diet_counts" : {"Carnivore": d_c, "Herbivore": d_h, "Omnivore": d_o},
+        "period_counts" : {"Triassic": pe[0], "Jurassic": pe[1], "Cretaceous": pe[2]},
+        "diet_counts" : {"Carnivore": di[0], "Herbivore": di[1], "Omnivore": di[2]},
         "flying_dinosaurs": cf,
         "heaviest_dinosaur" : odwn,
         "longest_dinosaur" : odln
@@ -118,7 +137,7 @@ EX.post("/dinosaurs", validateDinosaurUpdate, (req, res)=>{
     }
     dinosaurs.push(newDinousar);
     saveDinosaurInfo(dinosaurs);
-    res.status(201).json(newStudent);
+    res.status(201).json(newDinousar);
 });
 
 EX.patch("/dinosaurs/:id", validateDinosaur, (req, res)=>{
@@ -172,7 +191,7 @@ EX.delete("/dinosaurs/:id", validateDinosaur, (req, res)=>{
         return res.status(404).json({error: "Dinosaur entry not found"});
     }
     const deletedDinosaur = dinosaurs.splice(index, 1)[0];
-    saveStudents(dinosaurs);
+    saveDinosaurInfo(dinosaurs);
     res.status(200).json({
         message: "Dinosaur entrty deleted successfully",
         dinosaur: deletedDinosaur,

@@ -9,13 +9,13 @@ function validateDinosaurUpdate(req, res, next){
         period.trim() === "" ||
         typeof diet !== "string" || 
         diet.trim() === "" ||
-        typeof length_m !== "integer" || 
+        typeof length_m !== "number" || 
         length_m <= 0 ||
-        typeof weight_kg !== "integer" || 
+        typeof weight_kg !== "number" || 
         weight_kg <= 0 ||
-        typeof discovery_year !== "integer" || 
+        typeof discovery_year !== "number" || 
         discovery_year <= 0 || 
-        typeof can_fly !== "boolen" || 
+        typeof can_fly !== "boolean" || 
         can_fly === "" 
     ) {
         return res.status(400).json({ error: "Invalid dinosaur information" });
