@@ -28,13 +28,7 @@ EX.get("/dinosaurs", (req, res)=>{
     const {name, period, diet, can_fly, min_length, max_length} = req.query;
     let dinosaurs = loadDinosaurInfo();
     if(name){
-        let bob = "Velociraptor"
-        let billy = "raptor"
-        let thing = bob.slice(((bob.length), bob.search(billy.split(0))) ).toLowerCase()
-        console.log(thing)
-        bob = bob.slice(((bob.length), bob.search(billy.split(0))) ).toLowerCase()
-        console.log(bob)
-        console.log(dinosaurs.filter(d=>d.name.slice((d.name.length), d.name.search(name.split(0))) ).toLowerCase() === name.toLowerCase());
+        dinosaurs = (dinosaurs.filter(d=>d.name.toLowerCase().includes(name.toLowerCase())));
     }
     if(period){
         dinosaurs = dinosaurs.filter(d=>d.period.toLowerCase() === period.toLowerCase());
@@ -62,8 +56,8 @@ EX.get("/dinosaurs", (req, res)=>{
 
 EX.get("/dinosaurs/statistics", (req, res)=>{
     let dinosaurs = loadDinosaurInfo();
-    let pe = [0, 0, 0]
-    let di = [0, 0, 0]
+    let pd = [0, 0, 0]
+    let dt = [0, 0, 0]
     let cf = 0
     let odw = 0
     let odwn = ""
@@ -79,17 +73,17 @@ EX.get("/dinosaurs/statistics", (req, res)=>{
         let ndw = w
         let ndl = l
         if (p === "Triassic"){
-            pe[0] +=1
+            pd[0] +=1
         }if (p === "Jurassic"){
-            pe[1] += 1
+            pd[1] += 1
         }if (p === "Cretaceous"){
-            pe[2] +=1
+            pd[2] +=1
         }if (d === "Carnivore"){
-            di[0] += 1
+            dt[0] += 1
         }if (d === "Herbivore"){
-            di[1] += 1
+            dt[1] += 1
         }if (d === "Omnivore"){
-            di[2] += 1
+            dt[2] += 1
         }if (f === true){
            cf += 1
         }if (ndw > odw) {
@@ -102,8 +96,8 @@ EX.get("/dinosaurs/statistics", (req, res)=>{
     }
     res.status(200).json({
         "total_dinosaurs": dinosaurs.length,
-        "period_counts" : {"Triassic": pe[0], "Jurassic": pe[1], "Cretaceous": pe[2]},
-        "diet_counts" : {"Carnivore": di[0], "Herbivore": di[1], "Omnivore": di[2]},
+        "period_counts" : {"Triassic": pd[0], "Jurassic": pd[1], "Cretaceous": pd[2]},
+        "diet_counts" : {"Carnivore": dt[0], "Herbivore": dt[1], "Omnivore": dt[2]},
         "flying_dinosaurs": cf,
         "heaviest_dinosaur" : odwn,
         "longest_dinosaur" : odln

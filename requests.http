@@ -1,10 +1,10 @@
 @baseUrl = http://localhost:3000
 
 ###
-GET {{baseUrl}}/dinosaurs
+GET {{baseUrl}}/dinosaurs/statistics
 
 ###
-GET {{baseUrl}}/dinosaurs?name=raptor 
+GET {{baseUrl}}/dinosaurs?name=raptor
 
 ###
 POST {{baseUrl}}/dinosaurs
@@ -22,3 +22,9 @@ Content-Type: application/json
 
 ###
 DELETE {{baseUrl}}/dinosaurs/14
+
+###
+PATCH {{baseUrl}}/dinosaurs/13
+Content-Type: application/json
+
+{"name": "billysaurus"}
