@@ -125,7 +125,7 @@
         "period": "Jurassic",
         "diet": "Omnivore",
         "length_m": 0.2,
-        "weight_kg": 100,
+        "weight_kg": 101,
         "discovery_year": 2001,
         "can_fly": false
     }

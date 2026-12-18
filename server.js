@@ -3,6 +3,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { validateDinosaurUpdate } from "./middleware/dinosaurValidation.js";
 import { validateDinosaur } from "./middleware/dinosaurValidation.js";
+import { skip } from "node:test";
 // import validateDinosaur from "./middleware/dinosaurValidation"
 
 const EX = express();
@@ -51,8 +52,29 @@ EX.get("/dinosaurs", (req, res)=>{
         }
         dinosaurs = dinosaurs.filter(d=>d.can_fly === Boolean(ba));
     }
-    res.status(200).json(dinosaurs);
-});
+    if (
+        typeof name === "string" ||
+        typeof period === "string" || 
+        typeof diet === "string" || 
+        typeof max_length === "number" || 
+        max_length > 0 || 
+        typeof min_length === "number" || 
+        min_length > 0 || 
+        can_fly === "ture" || 
+        can_fly === "false"||
+        name === undefined ||
+        period === undefined || 
+        diet === undefined|| 
+        max_length === undefined || 
+        min_length === undefined || 
+        can_fly === undefined
+
+    ) {
+        res.status(200).json(dinosaurs);
+    }else{
+        res.status(400).json({ error: "Invalid dinosaur information" });
+    }
+    });
 
 EX.get("/dinosaurs/statistics", (req, res)=>{
     let dinosaurs = loadDinosaurInfo();

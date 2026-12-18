@@ -1,10 +1,37 @@
 @baseUrl = http://localhost:3000
 
 ###
-GET {{baseUrl}}/dinosaurs/statistics
+GET {{baseUrl}}/dinosaurs
+
+###
+GET {{baseUrl}}/dinosaurs/5
+
+###
+GET {{baseUrl}}/dinosaurs/t
+
+###
+GET {{baseUrl}}/dinosaurs/500000
 
 ###
 GET {{baseUrl}}/dinosaurs?name=raptor
+
+###
+GET {{baseUrl}}/dinosaurs?period=triassic
+
+###
+GET {{baseUrl}}/dinosaurs?diet=omnivore
+
+###
+GET {{baseUrl}}/dinosaurs?max_length=5
+
+###
+GET {{baseUrl}}/dinosaurs?min_length=5
+
+###
+GET {{baseUrl}}/dinosaurs?can_fly=false
+
+###
+GET {{baseUrl}}/dinosaurs?billy=false
 
 ###
 POST {{baseUrl}}/dinosaurs
@@ -21,10 +48,70 @@ Content-Type: application/json
 }
 
 ###
-DELETE {{baseUrl}}/dinosaurs/14
+POST {{baseUrl}}/dinosaurs
+Content-Type: application/json
+
+{
+    "name": "billy",
+    "diet": "Omnivore", 
+    "length_m": 0.2,
+    "weight_kg": 100,
+    "discovery_year": 2001,
+    "can_fly": false
+}
+
+###
+POST {{baseUrl}}/dinosaurs
+Content-Type: application/json
+
+{
+    "name": "billy",
+    "period": 69,
+    "diet": "Omnivore", 
+    "length_m": 0.2,
+    "weight_kg": 100,
+    "discovery_year": 2001,
+    "can_fly": false
+}
 
 ###
 PATCH {{baseUrl}}/dinosaurs/13
 Content-Type: application/json
 
 {"name": "billysaurus"}
+
+###
+PATCH {{baseUrl}}/dinosaurs/13
+Content-Type: application/json
+
+{
+    "name": "billysaurus",
+    "weight_kg": 101
+}
+
+###
+PATCH {{baseUrl}}/dinosaurs/500
+Content-Type: application/json
+
+{"name": "RAH!!!"}
+
+###
+PATCH {{baseUrl}}/dinosaurs/13
+Content-Type: application/json
+
+{"id": "5"}
+
+###
+PATCH {{baseUrl}}/dinosaurs/13
+Content-Type: application/json
+
+{"can_fly": "indeed he can fly"}
+
+###
+DELETE {{baseUrl}}/dinosaurs/14
+
+###
+DELETE {{baseUrl}}/dinosaurs/9999999
+
+###
+GET {{baseUrl}}/dinosaurs/statistics
